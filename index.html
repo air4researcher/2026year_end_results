@@ -64,7 +64,7 @@
 <header>
   <div><h1>우수기술 투표 현황판 <span id="state" class="badge"></span></h1></div>
   <div style="display:flex;gap:10px;align-items:center"><span class="meta" id="meta">불러오는 중…</span>
-    <button class="btn" id="out">나가기</button></div>
+</div>
 </header>
 <main id="app"></main>
 </div>
@@ -89,11 +89,10 @@
     document.getElementById('err').textContent = msg || '';
   }
   async function load() {
-    const key = store.get();
-    if (!key) return showLogin();
+    const key = '';  // 비밀번호 없이 열람
     try {
       const res = await fetchStats(key);
-      if (!res.ok) { store.set(''); return showLogin(res.error === '권한 없음' ? '비밀번호가 맞지 않습니다.' : res.error); }
+      if (!res.ok) { document.getElementById('dash').style.display = ''; document.getElementById('meta').textContent = '불러오기 실패: ' + res.error; if (!timer) timer = setInterval(load, 20000); return; }
       document.getElementById('login').style.display = 'none';
       document.getElementById('dash').style.display = '';
       render(res.stats);
@@ -109,7 +108,6 @@
     if (!v) return;
     store.set(v); document.getElementById('err').textContent = '확인 중…'; load();
   });
-  document.getElementById('out').addEventListener('click', () => { store.set(''); showLogin(); });
 
   const AWARD_CLS = { '최우수기술상': 'g', '우수기술상': 's' };
   const AWARD_ICON = { '최우수기술상': '🏆', '우수기술상': '🥈' };
