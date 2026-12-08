@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>우수기술 투표 현황판</title>
+<style>
+  :root { --ink:#1d2433; --sub:#6b7385; --line:#e6e9f0; --gold:#f2b705; --green:#3a9d5d; --blue:#3b6fd8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; color:var(--ink); background:#f6f7fb; }
+  header { background:#fff; border-bottom:1px solid var(--line); padding:16px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
+  h1 { font-size:18px; margin:0; }
+  .badge { font-size:12px; padding:3px 10px; border-radius:99px; font-weight:600; }
+  .on { background:#e3f4e8; color:var(--green); } .off { background:#fde8e8; color:#c0392b; } .wait { background:#fff4cc; color:#946f00; }
+  .meta { font-size:12px; color:var(--sub); }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .kpi .l { font-size:12px; color:var(--sub); } .kpi .v { font-size:26px; font-weight:700; margin-top:4px; }
+  .awards { display:grid; grid-template-columns:1fr 2fr; gap:12px; margin-bottom:16px; }
+  .award { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .award h3 { margin:0 0 8px; font-size:13px; } .award .t { font-size:15px; font-weight:600; line-height:1.4; }
+  .award .s { font-size:12px; color:var(--sub); margin-top:2px; margin-bottom:6px; }
+  .award.g h3 { color:#b38600; } .award.s h3 { color:var(--green); } .award.b h3 { color:var(--blue); }
+  .warnbox { color:#c0392b; font-size:13px; font-weight:600; background:#fdf1f0; border-color:#f5c6c2; }
+  .warn { font-size:12px; color:#c0392b; margin-top:6px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:16px; }
+  .card h2 { font-size:14px; margin:0 0 10px; }
+  .row { display:grid; grid-template-columns:34px 1fr 64px; gap:10px; align-items:center; padding:6px 0; border-top:1px solid #f1f2f6; font-size:13px; }
+  .row:first-of-type { border-top:none; }
+  .rank { color:var(--sub); text-align:right; font-variant-numeric:tabular-nums; }
+  .name { overflow:hidden; } .name .tt { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .bar { height:6px; background:#eef0f5; border-radius:3px; margin-top:4px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:var(--blue); border-radius:3px; }
+  .row.g .bar i { background:var(--gold); } .row.s .bar i { background:var(--green); } .row.b .bar i { background:#7aa2ea; }
+  .num { text-align:right; font-weight:700; font-variant-numeric:tabular-nums; } .num small { display:block; font-weight:400; font-size:11px; color:var(--sub); }
+  .type { font-size:11px; padding:1px 5px; border-radius:4px; margin-right:4px; background:#eef0f5; color:#4a5265; } .type.demo { background:#efe7fb; color:#6b3fb5; }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; margin-left:4px; }
+  .tag.g { background:#fff4cc; color:#946f00; } .tag.s { background:#e3f4e8; color:var(--green); } .tag.b { background:#e6eefc; color:var(--blue); }
+  .hours { display:flex; align-items:flex-end; gap:4px; height:90px; }
+  .hours div { flex:1; background:#cfdcf7; border-radius:3px 3px 0 0; position:relative; min-height:2px; }
+  .hours span { position:absolute; bottom:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--sub); white-space:nowrap; }
+  .btn { font-size:12px; padding:5px 12px; border:1px solid var(--blue); color:var(--blue); border-radius:6px; text-decoration:none; white-space:nowrap; }
+  @media (max-width:600px){ .kpis{grid-template-columns:1fr 1fr 1fr;} .kpi .v{font-size:20px;} .awards{grid-template-columns:1fr;} }
+</style>
+<style>
+  .login { max-width:320px; margin:80px auto; padding:24px; background:#fff; border:1px solid var(--line); border-radius:12px; text-align:center; }
+  .login h2 { font-size:18px; margin:0 0 6px; } .login p { font-size:13px; color:var(--sub); margin:0 0 18px; }
+  .login input { width:100%; padding:10px; font-size:16px; border:1px solid #ccd; border-radius:8px; }
+  .login button { width:100%; margin-top:10px; padding:10px; font-size:15px; border:0; border-radius:8px; background:var(--blue); color:#fff; }
+  .login .err { color:#c0392b; font-size:13px; margin-top:12px; min-height:1em; }
+  .btn { background:#fff; cursor:pointer; }
+</style>
+</head>
+<body>
+<div id="login" class="login" style="display:none">
+  <h2>우수기술 투표 현황판</h2>
+  <p>비밀번호를 입력하세요</p>
+  <form id="f"><input id="pw" type="password" autocomplete="current-password" autofocus><button type="submit">들어가기</button></form>
+  <div class="err" id="err"></div>
+</div>
+<div id="dash" style="display:none">
+<header>
+  <div><h1>우수기술 투표 현황판 <span id="state" class="badge"></span></h1></div>
+  <div style="display:flex;gap:10px;align-items:center"><span class="meta" id="meta">불러오는 중…</span>
+    <button class="btn" id="out">나가기</button></div>
+</header>
+<main id="app"></main>
+</div>
+<script>
+  // 데이터: 앱스크립트 웹앱(doPost). 비밀번호는 요청 본문으로만 보냄 (주소에 넣지 않음)
+  const API = 'https://script.google.com/macros/s/AKfycbyEhnLRwlESyO34YUKGmjZVqZVbjBzAjtzmNkcL0K5BzQZ06KwPK4bTwkMp-3CZervfBg/exec';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const store = {
+    get() { try { return sessionStorage.getItem('vk') || ''; } catch (e) { return KEYMEM; } },
+    set(v) { KEYMEM = v; try { v ? sessionStorage.setItem('vk', v) : sessionStorage.removeItem('vk'); } catch (e) {} }
+  };
+  let KEYMEM = '', timer = null;
+
+  async function fetchStats(key) {
+    const r = await fetch(API, { method: 'POST', body: JSON.stringify({ key }) });
+    return r.json();
+  }
+  function showLogin(msg) {
+    clearInterval(timer); timer = null;
+    document.getElementById('dash').style.display = 'none';
+    document.getElementById('login').style.display = '';
+    document.getElementById('err').textContent = msg || '';
+  }
+  async function load() {
+    const key = store.get();
+    if (!key) return showLogin();
+    try {
+      const res = await fetchStats(key);
+      if (!res.ok) { store.set(''); return showLogin(res.error === '권한 없음' ? '비밀번호가 맞지 않습니다.' : res.error); }
+      document.getElementById('login').style.display = 'none';
+      document.getElementById('dash').style.display = '';
+      render(res.stats);
+      if (!timer) timer = setInterval(load, 20000);
+    } catch (e) {
+      document.getElementById('meta').textContent = '불러오기 실패 (잠시 후 자동 재시도): ' + e.message;
+      if (!timer) timer = setInterval(load, 20000);
+    }
+  }
+  document.getElementById('f').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = document.getElementById('pw').value.trim();
+    if (!v) return;
+    store.set(v); document.getElementById('err').textContent = '확인 중…'; load();
+  });
+  document.getElementById('out').addEventListener('click', () => { store.set(''); showLogin(); });
+
+  const AWARD_CLS = { '최우수기술상': 'g', '우수기술상': 's' };
+  const AWARD_ICON = { '최우수기술상': '🏆', '우수기술상': '🥈' };
+  const typeTag = p => `<span class="type ${p.type === '데모' ? 'demo' : ''}">${esc(p.type)}</span>`;
+  function awardBox(label, items, cap) {
+    const body = items.length
+      ? items.map(p => `<div class="t">${typeTag(p)}${esc(p.no)}. ${esc(p.title)}</div><div class="s">${esc(p.who)} · ${p.score}점 (${p.votes}표)</div>`).join('')
+      : '<div class="s">아직 없음</div>';
+    const over = items.length > cap ? '<div class="warn">동점으로 정원 초과 — 확인 필요</div>' : '';
+    return `<div class="award ${AWARD_CLS[label]}"><h3>${AWARD_ICON[label]} 현재 ${label} (${cap}팀)</h3>${body}${over}</div>`;
+  }
+
+  function render(st) {
+    const s = document.getElementById('state');
+    s.textContent = st.accepting ? '진행 중' : (st.notStarted ? '시작 전' : '마감');
+    s.className = 'badge ' + (st.accepting ? 'on' : (st.notStarted ? 'wait' : 'off'));
+    document.getElementById('meta').textContent =
+      (st.start ? '시작 ' + st.start + ' · ' : '') + (st.deadline ? '마감 ' + st.deadline + ' · ' : '') + '갱신 ' + st.updatedAt.slice(11) + ' (20초마다 자동)';
+
+    const max = Math.max(1, ...st.posters.map(p => p.score));
+    const maxH = Math.max(1, ...st.hourly.map(h => h[1]));
+
+    document.getElementById('app').innerHTML = `
+      <div class="kpis">
+        <div class="kpi"><div class="l">참여자</div><div class="v">${st.voters}명</div></div>
+        <div class="kpi"><div class="l">총 득표</div><div class="v">${st.votes}표</div></div>
+        <div class="kpi"><div class="l">참가팀</div><div class="v">${st.posters.length}팀</div></div>
+      </div>
+      <div class="awards">
+        ${awardBox('최우수기술상', st.posters.filter(p => p.award === '최우수기술상'), 1)}
+        ${awardBox('우수기술상', st.posters.filter(p => p.award === '우수기술상'), 3)}
+      </div>
+      ${st.awardWarn ? `<div class="card warnbox">⚠ ${esc(st.awardWarn)}</div>` : ''}
+      ${st.outside ? `<div class="card warnbox">⚠ 투표 시간 밖 응답 ${st.outside}건은 집계에서 제외했습니다</div>` : ''}
+      <div class="card"><h2>팀별 점수 <span style="font-weight:400;color:var(--sub);font-size:12px">데모 1표=2점 · 포스터 1표=1점</span></h2>
+        ${st.posters.map(p => {
+          const c = AWARD_CLS[p.award] || '';
+          const tag = c ? `<span class="tag ${c}">${esc(p.award)}</span>` : '';
+          return `<div class="row ${c}"><div class="rank">${p.rank}위</div>
+            <div class="name"><div class="tt">${typeTag(p)}${esc(p.no)}. ${esc(p.title)} ${tag}</div>
+            <div class="bar"><i style="width:${(p.score / max) * 100}%"></i></div></div>
+            <div class="num">${p.score}점<small>${p.votes}표</small></div></div>`;
+        }).join('')}
+      </div>
+      ${st.hourly.length ? `<div class="card"><h2>시간대별 참여자</h2>
+        <div class="hours" style="margin-bottom:22px">${st.hourly.map(h =>
+          `<div style="height:${(h[1] / maxH) * 100}%" title="${esc(h[0])} ${h[1]}명"><span>${esc(h[0].slice(6))}</span></div>`).join('')}</div></div>` : ''}
+    `;
+  }
+
+
+  load();
+</script>
+</body>
+</html>
