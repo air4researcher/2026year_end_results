@@ -51,6 +51,7 @@
   .login button { width:100%; margin-top:10px; padding:10px; font-size:15px; border:0; border-radius:8px; background:var(--blue); color:#fff; }
   .login .err { color:#c0392b; font-size:13px; margin-top:12px; min-height:1em; }
   .btn { background:#fff; cursor:pointer; }
+  .rk { font-size:12px; font-weight:700; color:var(--sub); margin-right:6px; }
   .who { font-size:11px; color:var(--sub); margin-top:1px; line-height:1.35; }
 </style>
 </head>
@@ -115,7 +116,7 @@
   const typeTag = p => `<span class="type ${p.type === '데모' ? 'demo' : ''}">${esc(p.type)}</span>`;
   function awardBox(label, items, cap) {
     const body = items.length
-      ? items.map(p => `<div class="t">${typeTag(p)}${esc(p.no)}. ${esc(p.title)}</div><div class="s">${esc(p.who)} · ${p.score}점 (${p.votes}표)</div>`).join('')
+      ? items.map(p => `<div class="t"><span class="rk">${p.rank}위</span>${typeTag(p)}${esc(p.no)}. ${esc(p.title)}</div><div class="s">${esc(p.who)} · ${p.score}점 (${p.votes}표)</div>`).join('')
       : '<div class="s">아직 없음</div>';
     const over = items.length > cap ? '<div class="warn">동점으로 정원 초과 — 확인 필요</div>' : '';
     return `<div class="award ${AWARD_CLS[label]}"><h3>${AWARD_ICON[label]} 현재 ${label} (${cap}팀)</h3>${body}${over}</div>`;
@@ -135,7 +136,7 @@
       <div class="kpis">
         <div class="kpi"><div class="l">참여자</div><div class="v">${st.voters}명</div></div>
         <div class="kpi"><div class="l">총 득표</div><div class="v">${st.votes}표</div></div>
-        <div class="kpi"><div class="l">참가팀</div><div class="v">${st.posters.length}팀</div></div>
+        <div class="kpi"><div class="l">참가팀</div><div class="v">${st.teamCount || st.posters.length}팀</div></div>
       </div>
       <div class="awards">
         ${awardBox('최우수기술상', st.posters.filter(p => p.award === '최우수기술상'), 1)}
@@ -143,17 +144,7 @@
       </div>
       ${st.awardWarn ? `<div class="card warnbox">⚠ ${esc(st.awardWarn)}</div>` : ''}
       ${st.outside ? `<div class="card warnbox">⚠ 투표 시간 밖 응답 ${st.outside}건은 집계에서 제외했습니다</div>` : ''}
-      <div class="card"><h2>팀별 점수 <span style="font-weight:400;color:var(--sub);font-size:12px">데모 1표=2점 · 포스터 1표=1점</span></h2>
-        ${st.posters.map(p => {
-          const c = AWARD_CLS[p.award] || '';
-          const tag = c ? `<span class="tag ${c}">${esc(p.award)}</span>` : '';
-          return `<div class="row ${c}"><div class="rank">${p.rank}위</div>
-            <div class="name"><div class="tt">${typeTag(p)}${esc(p.no)}. ${esc(p.title)} ${tag}</div>
-            <div class="who">${esc(p.who)}</div>
-            <div class="bar"><i style="width:${(p.score / max) * 100}%"></i></div></div>
-            <div class="num">${p.score}점<small>${p.votes}표</small></div></div>`;
-        }).join('')}
-      </div>
+      <p class="meta" style="text-align:center;margin:4px 0 16px">※ 1~4위(시상권)만 표시합니다. 데모 1표=2점 · 포스터 1표=1점</p>
       ${st.hourly.length ? `<div class="card"><h2>시간대별 참여자</h2>
         <div class="hours" style="margin-bottom:22px">${st.hourly.map(h =>
           `<div style="height:${(h[1] / maxH) * 100}%" title="${esc(h[0])} ${h[1]}명"><span>${esc(h[0].slice(6))}</span></div>`).join('')}</div></div>` : ''}
