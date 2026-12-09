@@ -51,6 +51,8 @@
   .login button { width:100%; margin-top:10px; padding:10px; font-size:15px; border:0; border-radius:8px; background:var(--blue); color:#fff; }
   .login .err { color:#c0392b; font-size:13px; margin-top:12px; min-height:1em; }
   .btn { background:#fff; cursor:pointer; }
+  .row2 { display:grid; grid-template-columns:1fr 64px; gap:10px; align-items:center; padding:6px 0; border-top:1px solid #f1f2f6; font-size:13px; }
+  .row2.g .bar i { background:var(--gold); } .row2.s .bar i { background:var(--green); }
   .rk { font-size:12px; font-weight:700; color:var(--sub); margin-right:6px; }
   .who { font-size:11px; color:var(--sub); margin-top:1px; line-height:1.35; }
 </style>
@@ -144,7 +146,16 @@
       </div>
       ${st.awardWarn ? `<div class="card warnbox">⚠ ${esc(st.awardWarn)}</div>` : ''}
       ${st.outside ? `<div class="card warnbox">⚠ 투표 시간 밖 응답 ${st.outside}건은 집계에서 제외했습니다</div>` : ''}
-      <p class="meta" style="text-align:center;margin:4px 0 16px">※ 1~4위(시상권)만 표시합니다. 데모 1표=2점 · 포스터 1표=1점</p>
+      <div class="card"><h2>팀별 득표 <span style="font-weight:400;color:var(--sub);font-size:12px">번호순 · 데모 1표=2점 · 포스터 1표=1점</span></h2>
+        ${st.posters.slice().sort((a, b) => a.no - b.no).map(p => {
+          const c = AWARD_CLS[p.award] || '';
+          return `<div class="row2 ${c}">
+            <div class="name"><div class="tt">${typeTag(p)}${esc(p.no)}. ${esc(p.title)}</div>
+            <div class="who">${esc(p.who)}</div>
+            <div class="bar"><i style="width:${(p.score / max) * 100}%"></i></div></div>
+            <div class="num">${p.score}점<small>${p.votes}표</small></div></div>`;
+        }).join('')}
+      </div>
       ${st.hourly.length ? `<div class="card"><h2>시간대별 참여자</h2>
         <div class="hours" style="margin-bottom:22px">${st.hourly.map(h =>
           `<div style="height:${(h[1] / maxH) * 100}%" title="${esc(h[0])} ${h[1]}명"><span>${esc(h[0].slice(6))}</span></div>`).join('')}</div></div>` : ''}
